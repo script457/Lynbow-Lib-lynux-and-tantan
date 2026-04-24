@@ -1,0 +1,297 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+pcall(function()
+	if PlayerGui:FindFirstChild("LynbowUI") then
+		PlayerGui.LynbowUI:Destroy()
+	end
+end)
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LynbowUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 520, 0, 350)
+Main.Position = UDim2.new(0.5, -260, 0.5, -175)
+Main.BackgroundColor3 = Color3.fromRGB(15,15,15)
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+Main.Active = true
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Thickness = 2
+Stroke.Parent = Main
+
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.BackgroundTransparency = 1
+TopBar.Parent = Main
+TopBar.Active = true
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -80, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Example Lynbow"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local Minimize = Instance.new("TextButton")
+Minimize.Size = UDim2.new(0, 30, 0, 30)
+Minimize.Position = UDim2.new(1, -70, 0, 5)
+Minimize.Text = "-"
+Minimize.Font = Enum.Font.GothamBold
+Minimize.TextSize = 22
+Minimize.TextColor3 = Color3.new(1,1,1)
+Minimize.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Minimize.Parent = TopBar
+Instance.new("UICorner", Minimize).CornerRadius = UDim.new(0, 8)
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -35, 0, 5)
+Close.Text = "X"
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 16
+Close.TextColor3 = Color3.new(1,1,1)
+Close.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Close.Parent = TopBar
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 8)
+
+local Tabs = Instance.new("Frame")
+Tabs.Size = UDim2.new(0, 130, 1, -50)
+Tabs.Position = UDim2.new(0, 10, 0, 45)
+Tabs.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Tabs.Parent = Main
+Instance.new("UICorner", Tabs).CornerRadius = UDim.new(0, 12)
+
+local TabList = Instance.new("UIListLayout")
+TabList.Padding = UDim.new(0, 8)
+TabList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+TabList.SortOrder = Enum.SortOrder.LayoutOrder
+TabList.Parent = Tabs
+
+local Padding = Instance.new("UIPadding")
+Padding.PaddingTop = UDim.new(0, 10)
+Padding.Parent = Tabs
+
+local ContentHolder = Instance.new("Frame")
+ContentHolder.Size = UDim2.new(1, -150, 1, -55)
+ContentHolder.Position = UDim2.new(0, 140, 0, 45)
+ContentHolder.BackgroundTransparency = 1
+ContentHolder.Parent = Main
+
+local Pages = {}
+
+local function CreatePage(name)
+	local Page = Instance.new("Frame")
+	Page.Name = name
+	Page.Size = UDim2.new(1, 0, 1, 0)
+	Page.BackgroundColor3 = Color3.fromRGB(20,20,20)
+	Page.Visible = false
+	Page.Parent = ContentHolder
+	Instance.new("UICorner", Page).CornerRadius = UDim.new(0, 12)
+
+	local Layout = Instance.new("UIListLayout")
+	Layout.Padding = UDim.new(0, 10)
+	Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	Layout.SortOrder = Enum.SortOrder.LayoutOrder
+	Layout.Parent = Page
+
+	local Pad = Instance.new("UIPadding")
+	Pad.PaddingTop = UDim.new(0, 12)
+	Pad.Parent = Page
+
+	Pages[name] = Page
+	return Page
+end
+
+local function MakeButton(parent, text)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, 340, 0, 40)
+	b.Text = text
+	b.Font = Enum.Font.Gotham
+	b.TextSize = 14
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	b.Parent = parent
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+	return b
+end
+
+local function ShowTab(tabName)
+	for name, page in pairs(Pages) do
+		page.Visible = (name == tabName)
+	end
+end
+
+local function MakeTab(text)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, 110, 0, 35)
+	b.Text = text
+	b.Font = Enum.Font.Gotham
+	b.TextSize = 14
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	b.Parent = Tabs
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+
+	b.MouseButton1Click:Connect(function()
+		ShowTab(text)
+	end)
+
+	return b
+end
+
+local MainPage = CreatePage("Main")
+local PlayerPage = CreatePage("Player")
+local VisualsPage = CreatePage("Visuals")
+local MiscPage = CreatePage("Misc")
+
+MakeTab("Main")
+MakeTab("Player")
+MakeTab("Visuals")
+MakeTab("Misc")
+
+local Toggle = MakeButton(MainPage, "Toggle: OFF")
+local Button = MakeButton(MainPage, "Button")
+local Slider = MakeButton(MainPage, "Slider: 50")
+local Dropdown = MakeButton(MainPage, "Dropdown: Default")
+
+MakeButton(PlayerPage, "WalkSpeed")
+MakeButton(PlayerPage, "JumpPower")
+MakeButton(PlayerPage, "Fly")
+
+MakeButton(VisualsPage, "ESP")
+MakeButton(VisualsPage, "FullBright")
+MakeButton(VisualsPage, "FOV")
+
+MakeButton(MiscPage, "Rejoin")
+MakeButton(MiscPage, "ServerHop")
+MakeButton(MiscPage, "AntiAFK")
+
+ShowTab("Main")
+
+local toggled = false
+Toggle.MouseButton1Click:Connect(function()
+	toggled = not toggled
+	Toggle.Text = "Toggle: " .. (toggled and "ON" or "OFF")
+end)
+
+Button.MouseButton1Click:Connect(function()
+	Button.Text = "Clicked!"
+	task.wait(0.5)
+	Button.Text = "Button"
+end)
+
+local sliderValue = 50
+Slider.MouseButton1Click:Connect(function()
+	sliderValue += 10
+	if sliderValue > 100 then
+		sliderValue = 0
+	end
+	Slider.Text = "Slider: " .. sliderValue
+end)
+
+local dropValues = {"Default","Fast","Slow","Ultra"}
+local current = 1
+Dropdown.MouseButton1Click:Connect(function()
+	current += 1
+	if current > #dropValues then
+		current = 1
+	end
+	Dropdown.Text = "Dropdown: " .. dropValues[current]
+end)
+
+local dragging = false
+local dragStart
+local startPos
+
+local function updateDrag(input)
+	local delta = input.Position - dragStart
+	Main.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+TopBar.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = Main.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (
+		input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch
+	) then
+		updateDrag(input)
+	end
+end)
+
+local minimized = false
+local fullSize = Main.Size
+
+Minimize.MouseButton1Click:Connect(function()
+	minimized = not minimized
+
+	if minimized then
+		TweenService:Create(Main, TweenInfo.new(0.3), {
+			Size = UDim2.new(0, 520, 0, 40)
+		}):Play()
+
+		Tabs.Visible = false
+		ContentHolder.Visible = false
+	else
+		TweenService:Create(Main, TweenInfo.new(0.3), {
+			Size = fullSize
+		}):Play()
+
+		task.wait(0.15)
+		Tabs.Visible = true
+		ContentHolder.Visible = true
+	end
+end)
+
+Close.MouseButton1Click:Connect(function()
+	local tween = TweenService:Create(Main, TweenInfo.new(0.3), {
+		Size = UDim2.new(0, 0, 0, 0),
+		BackgroundTransparency = 1
+	})
+	tween:Play()
+
+	task.wait(0.35)
+	ScreenGui:Destroy()
+end)
+
+task.spawn(function()
+	while task.wait() do
+		local hue = (tick() % 5) / 5
+		Stroke.Color = Color3.fromHSV(hue, 1, 1)
+	end
+end)
